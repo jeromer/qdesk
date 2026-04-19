@@ -1,8 +1,14 @@
+# ── Build artefacts ───────────────────────────────────────────────────────────
 *.qcow2
 *.iso
-*.conf
-*.tpl
-dotclaude
+
+# ── VM-specific files (may contain secrets — keep out of git) ─────────────────
+# These live inside VM directories (e.g. research/vm.conf).
+# Copy from *.example files to create your own.
+vm.conf
+user-data.tpl
 meta-data
-!*.conf.example
-!*.tpl.example
+
+# ── Other ─────────────────────────────────────────────────────────────────────
+.cache/
+dotclaude

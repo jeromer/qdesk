@@ -1,0 +1,28 @@
+# =============================================================================
+# vm.conf — VM-specific configuration
+# Place this file inside your VM directory, e.g. research/vm.conf
+# =============================================================================
+
+# ── VM resources ──────────────────────────────────────────────────────────────
+VM_RAM="4G"
+VM_CPUS="2"
+
+# ── Identity ──────────────────────────────────────────────────────────────────
+VM_NAME="research"
+VM_USER="dev"
+VM_PASSWORD="dev"          # SSH key auth recommended — see user-data.tpl
+
+# ── Host network ports ────────────────────────────────────────────────────────
+# Use unique ports per VM when running multiple concurrently.
+SSH_HOST_PORT="2222"       # ssh -p 2222 dev@localhost
+SPICE_PORT="5900"          # remote-viewer spice://localhost:5900
+
+# ── Shared folders ────────────────────────────────────────────────────────────
+# Expose only the directories Claude Code needs — nothing else is accessible.
+# SHARED_FOLDER_N : absolute path on the HOST (must already exist)
+# SHARED_MOUNT_N  : absolute path inside the VM (created automatically)
+SHARED_FOLDER_1="/home/you/projects/myapp"
+SHARED_MOUNT_1="/home/dev/myapp"
+
+# SHARED_FOLDER_2="/home/you/projects/shared-libs"
+# SHARED_MOUNT_2="/home/dev/shared-libs"

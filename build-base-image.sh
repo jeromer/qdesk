@@ -10,17 +10,19 @@
 # The provisioning VM uses 4 GB RAM and 4 CPUs regardless of vm.conf to
 # finish as quickly as possible. Change BUILD_RAM / BUILD_CPUS below if needed.
 #
-# Usage: ./build-base-image.sh
+# APT_MIRROR, UBUNTU_CODENAME, UBUNTU_IMAGE_URL and BASE_IMAGE_SIZE are read
+# from the config file if provided, otherwise built-in defaults are used.
+#
+# Usage: ./build-base-image.sh [config.conf]
 # =============================================================================
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=vm.conf
-source "$SCRIPT_DIR/vm.conf"
 
 # ── Build-time VM resources (independent of the runtime vm.conf values) ───────
 BUILD_RAM="4G"
-BUILD_CPUS="6"
+BUILD_CPUS="4"
+
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 OUTPUT_IMAGE="$SCRIPT_DIR/base.qcow2"
@@ -48,6 +50,14 @@ warn() { echo -e "\033[1;33m[WARN]\033[0m  $*"; }
 err()  { echo -e "\033[1;31m[FAIL]\033[0m  $*" >&2; }
 
 die() { err "$*"; exit 1; }
+
+# ── Build settings ────────────────────────────────────────────────────────────
+CONF_FILE="${1:-$SCRIPT_DIR/base.conf}"
+[[ -f "$CONF_FILE" ]] || die "Build config not found: $CONF_FILE"
+# shellcheck source=base.conf
+source "$CONF_FILE"
+ok "Using build config: $CONF_FILE"
+
 
 require_cmd() {
     local cmd="$1" pkg="${2:-$1}"

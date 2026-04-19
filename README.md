@@ -71,29 +71,30 @@ Downloads Ubuntu 24.04 server cloud image, provisions it with Ubuntu Desktop
 Minimal + Chromium + SPICE + SSH, and saves `base.qcow2`. The source image
 is cached in `.cache/` so rebuilds are faster.
 
-### 2 — Create your config files from the examples
+### 2 — Create a VM directory from the examples
 
 ```bash
-cp claude-project.conf.example myproject.conf
-cp user-data.example.tpl user-data.tpl
-cp meta-data.example meta-data
+mkdir research
+cp vm.conf.example        research/vm.conf
+cp user-data.tpl.example  research/user-data.tpl
+cp meta-data.example      research/meta-data
 ```
 
-### 3 — Edit `myproject.conf`
+### 3 — Edit `research/vm.conf`
 
 Point shared folders at the project(s) you want Claude Code to work on —
 nothing else on your host will be accessible to the VM:
 
 ```bash
-VM_NAME="myproject"
-SSH_HOST_PORT="2223"       # unique ports per VM if running multiple concurrently
-SPICE_PORT="5901"
+VM_NAME="research"
+SSH_HOST_PORT="2222"
+SPICE_PORT="5900"
 
 SHARED_FOLDER_1="/home/you/projects/myapp"
 SHARED_MOUNT_1="/home/dev/myapp"
 ```
 
-### 4 — Edit `user-data.tpl`
+### 4 — Edit `research/user-data.tpl`
 
 Add your SSH public key inside the `users:` block (top-level placement is
 silently ignored by cloud-init for non-default users):
@@ -110,10 +111,10 @@ Uncomment any packages, env vars, or tools you need in the `runcmd` section.
 ### 5 — Launch
 
 ```bash
-./launch-vm.sh myproject.conf
+./launch-vm.sh research
 ```
 
-First launch provisions the VM and creates a persistent `myproject-disk.qcow2`.
+First launch provisions the VM and creates `research/disk.qcow2`.
 Every launch after that boots the existing disk — no waiting.
 ---
 
@@ -128,25 +129,28 @@ The VM auto-logs in to a GNOME X11 session. Clipboard sync works once the
 desktop is fully loaded.
 
 > SSH is available ~30–60 s after first boot while cloud-init finishes.
+> Subsequent boots go straight to the desktop.
 
 ---
 
 ## 🗂️ Multiple VMs
 
-Each `.conf` file is a self-contained VM. Disks are named after their config:
+Each VM lives in its own directory. All share `base.qcow2` — new disks
+cost only a few MB at creation:
 
 ```
-vm.conf        →  vm-disk.qcow2         (ssh :2222, spice :5900)
-research.conf  →  research-disk.qcow2   (ssh :2223, spice :5901)
-dev.conf       →  dev-disk.qcow2        (ssh :2224, spice :5902)
+research/   →  research/disk.qcow2   (ssh :2222, spice :5900)
+dev/        →  dev/disk.qcow2        (ssh :2223, spice :5901)
+testing/    →  testing/disk.qcow2    (ssh :2224, spice :5902)
 ```
-
-All VMs share the same `base.qcow2` — new disks cost only a few MB at creation.
 
 ```bash
-cp vm.conf research.conf
-# set unique SSH_HOST_PORT and SPICE_PORT in research.conf
-./launch-vm.sh research.conf
+mkdir dev
+cp vm.conf.example       dev/vm.conf
+cp user-data.tpl.example dev/user-data.tpl
+cp meta-data.example     dev/meta-data
+# set unique SSH_HOST_PORT and SPICE_PORT in dev/vm.conf
+./launch-vm.sh dev
 ```
 
 ---
@@ -247,14 +251,20 @@ After a base image rebuild, stale overlays are detected automatically:
 
 ```
 qdesk/
-├── vm.conf                 # VM configuration (copy for each new VM)
-├── build-base-image.sh     # One-time base image builder
-├── launch-vm.sh            # VM launcher
-├── user-data.tpl           # Cloud-init provisioning template
-├── meta-data               # Static NoCloud metadata
-├── base.qcow2              # Shared base image (built once)
-├── vm-disk.qcow2           # Per-VM persistent disk (auto-created)
-└── .cache/                 # Cached cloud image download
+├── base.conf                # Base image build settings (shared, safe to commit)
+├── base.qcow2               # Built once — shared by all VMs
+├── build-base-image.sh
+├── launch-vm.sh
+├── vm.conf.example          # Copy into a VM directory to get started
+├── user-data.tpl.example    # Copy into a VM directory to get started
+├── meta-data.example        # Copy into a VM directory to get started
+├── research/                # One directory per VM
+│   ├── vm.conf              # VM config (gitignored — may contain secrets)
+│   ├── user-data.tpl        # Cloud-init template (gitignored)
+│   ├── meta-data            # NoCloud metadata (gitignored)
+│   ├── disk.qcow2           # Persistent disk — created on first launch
+│   └── seed.iso             # Cloud-init ISO — created on first launch
+└── .cache/                  # Cached cloud image download
 ```
 
 ---

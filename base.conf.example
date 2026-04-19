@@ -1,0 +1,21 @@
+# =============================================================================
+# base.conf — Base image build settings
+# Used by build-base-image.sh. Safe to commit — contains no secrets.
+# =============================================================================
+
+# ── APT mirror ────────────────────────────────────────────────────────────────
+# Pick a mirror close to you:
+#   NL: http://nl.archive.ubuntu.com/ubuntu
+#   FR: http://fr.archive.ubuntu.com/ubuntu
+#   UK: http://gb.archive.ubuntu.com/ubuntu
+#   DE: http://de.archive.ubuntu.com/ubuntu
+#   US: http://us.archive.ubuntu.com/ubuntu
+APT_MIRROR="http://nl.archive.ubuntu.com/ubuntu"
+
+# ── Ubuntu release ────────────────────────────────────────────────────────────
+UBUNTU_CODENAME="noble"
+UBUNTU_IMAGE_URL="https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"
+
+# ── Disk size ─────────────────────────────────────────────────────────────────
+# Must fit the desktop stack + snaps (~10 GB used). 20G leaves comfortable room.
+BASE_IMAGE_SIZE="20G"
