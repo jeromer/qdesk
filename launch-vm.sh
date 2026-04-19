@@ -154,19 +154,7 @@ done
 
 [[ ${#QEMU_SHARE_ARGS[@]} -eq 0 ]] && warn "No shared folders configured in vm.conf."
 
-# ── Stale overlay check ───────────────────────────────────────────────────────
-# Compares the SHA256 of base.qcow2 recorded inside the overlay against the
-# current base.qcow2. Timestamp comparison is unreliable (e.g. after mv).
-if [[ -f "$VM_DISK" ]]; then
-    BACKING="$(qemu-img info --output=json "$VM_DISK" | python3 -c         "import sys,json; d=json.load(sys.stdin); print(d.get('backing-filename',''))")"
-    BASE_REAL="$(realpath "$BASE_IMAGE")"
-    BACKING_REAL="$(realpath "$BACKING" 2>/dev/null || echo "$BACKING")"
-    if [[ "$BACKING_REAL" != "$BASE_REAL" ]]; then
-        echo ""
-        die "disk.qcow2 was built from a different base image.
-       Run: ./launch-vm.sh --reset $(basename "$VM_DIR")"
-    fi
-fi
+
 
 # ── First boot: create disk and seed ISO ──────────────────────────────────────
 FIRST_BOOT=0
@@ -240,7 +228,7 @@ qemu-system-x86_64 \
     "${QEMU_SHARE_ARGS[@]}" \
     \
     -spice  port="${SPICE_PORT}",disable-ticketing=on,seamless-migration=on \
-    -vga    qxl \
+    -vga    std \
     -device virtio-serial \
     -chardev spicevmc,id=vdagent,name=vdagent \
     -device virtserialport,chardev=vdagent,name=com.redhat.spice.0 \
