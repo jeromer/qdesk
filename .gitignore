@@ -1,0 +1,8 @@
+*.qcow2
+*.iso
+*.conf
+*.tpl
+dotclaude
+meta-data
+!*.conf.example
+!*.tpl.example

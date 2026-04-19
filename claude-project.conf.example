@@ -1,0 +1,42 @@
+# =============================================================================
+# claude-project.conf — Example VM config for Claude Code isolation
+#
+# Usage:
+#   ./launch-vm.sh claude-project.conf
+#   ./launch-vm.sh --reset claude-project.conf
+#
+# Each config file gets its own persistent disk:
+#   claude-project.conf  →  claude-project-disk.qcow2
+# =============================================================================
+
+# ── VM resources ──────────────────────────────────────────────────────────────
+VM_RAM="4G"
+VM_CPUS="2"
+
+# ── Identity ──────────────────────────────────────────────────────────────────
+VM_NAME="claude-project"
+VM_USER="dev"
+VM_PASSWORD="dev"          # SSH key auth recommended — see user-data.tpl
+
+# ── Host network ports ────────────────────────────────────────────────────────
+# Use different ports for each VM so they can run concurrently.
+SSH_HOST_PORT="2223"       # ssh -p 2223 dev@localhost
+SPICE_PORT="5901"          # remote-viewer spice://localhost:5901
+
+# ── Base image ────────────────────────────────────────────────────────────────
+# Leave empty to use base.qcow2 next to launch-vm.sh.
+BASE_IMAGE=""
+
+# ── Shared folders ────────────────────────────────────────────────────────────
+# Expose only the directories Claude Code needs — nothing else is accessible.
+#
+# SHARED_FOLDER_N : absolute path on the HOST (must already exist)
+# SHARED_MOUNT_N  : absolute path inside the VM (created automatically)
+
+# The project Claude Code will work on
+SHARED_FOLDER_1="/home/you/projects/myapp"
+SHARED_MOUNT_1="/home/dev/myapp"
+
+# Optional: a second project or shared utilities
+# SHARED_FOLDER_2="/home/you/projects/shared-libs"
+# SHARED_MOUNT_2="/home/dev/shared-libs"

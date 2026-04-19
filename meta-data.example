@@ -1,0 +1,13 @@
+# =============================================================================
+# meta-data.example — NoCloud datasource metadata
+#
+# Copy to meta-data. You rarely need to edit this.
+#
+# instance-id    : must be unique per VM instance. Change it if you want
+#                  cloud-init to treat a re-used disk as a brand new instance.
+# local-hostname : overridden by the hostname: key in user-data.tpl — this
+#                  value is only used if cloud-init runs before user-data.
+# =============================================================================
+
+instance-id: qdesk-vm-01
+local-hostname: qdesk-vm
