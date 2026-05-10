@@ -112,6 +112,11 @@ create_seed_iso() {
     fi
 }
 
+# ── Headless mode ─────────────────────────────────────────────────────────────
+# Set HEADLESS=1 in vm.conf to disable SPICE, the display device, and the
+# USB tablet. The VM is then accessible via SSH only.
+HEADLESS="${HEADLESS:-0}"
+
 # ── KVM check ─────────────────────────────────────────────────────────────────
 declare -a KVM_ARGS=()
 if [[ -r /dev/kvm ]]; then
@@ -184,6 +189,23 @@ fi
 declare -a SEED_ARGS=()
 [[ -f "$SEED_ISO" ]] && SEED_ARGS=(-drive "file=${SEED_ISO},media=cdrom,readonly=on")
 
+# ── Build display and input args ─────────────────────────────────────────────
+declare -a DISPLAY_ARGS=()
+declare -a INPUT_ARGS=()
+if [[ "$HEADLESS" -eq 1 ]]; then
+    DISPLAY_ARGS=(-display none -vga none)
+    # No USB tablet needed without a display
+else
+    DISPLAY_ARGS=(
+        -spice  "port=${SPICE_PORT},disable-ticketing=on,seamless-migration=on"
+        -vga    std
+        -device virtio-serial
+        -chardev spicevmc,id=vdagent,name=vdagent
+        -device virtserialport,chardev=vdagent,name=com.redhat.spice.0
+    )
+    INPUT_ARGS=(-device usb-ehci -device usb-tablet)
+fi
+
 # ── Print connection banner ────────────────────────────────────────────────────
 echo ""
 echo "╔══════════════════════════════════════════════════════════╗"
@@ -191,7 +213,9 @@ printf  "║  %-56s║\n" "VM: $VM_NAME  ($(basename "$VM_DIR"))"
 printf  "║  RAM: %-8s  CPUs: %-34s║\n" "$VM_RAM" "$VM_CPUS"
 echo "╠══════════════════════════════════════════════════════════╣"
 printf  "║  SSH:   ssh -p %-5s %s@localhost%-14s║\n" "$SSH_HOST_PORT" "$VM_USER" ""
-printf  "║  SPICE: remote-viewer spice://localhost:%-17s║\n" "$SPICE_PORT"
+if [[ "$HEADLESS" -ne 1 ]]; then
+    printf  "║  SPICE: remote-viewer spice://localhost:%-17s║\n" "$SPICE_PORT"
+fi
 echo "╠══════════════════════════════════════════════════════════╣"
 j=1
 while true; do
@@ -227,15 +251,10 @@ qemu-system-x86_64 \
     \
     "${QEMU_SHARE_ARGS[@]}" \
     \
-    -spice  port="${SPICE_PORT}",disable-ticketing=on,seamless-migration=on \
-    -vga    std \
-    -device virtio-serial \
-    -chardev spicevmc,id=vdagent,name=vdagent \
-    -device virtserialport,chardev=vdagent,name=com.redhat.spice.0 \
+    "${DISPLAY_ARGS[@]}" \
     \
     -device virtio-rng-pci \
-    -device usb-ehci \
-    -device usb-tablet \
+    "${INPUT_ARGS[@]}" \
     -device virtio-balloon \
     -serial mon:stdio
 set -e
